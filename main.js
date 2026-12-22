@@ -8,7 +8,7 @@ const { configurePermissions, createDerivedHostPrompt } = require('./src/permiss
 const { createRuntime, installLauncherHandlers } = require('./src/runtime');
 const { createUpdateService } = require('./src/updater');
 const { createIconService } = require('./src/icons');
-const { installApplicationMenu } = require('./src/platform');
+const { getReleaseTag, installApplicationMenu } = require('./src/platform');
 const { APP_ID, PRODUCT_NAME, SESSION_PARTITION, configureIdentity,
   isLegacyCookieWorker, startLegacyCookieWorker, migrateLegacyCookies } = require('./src/identity');
 
@@ -42,7 +42,7 @@ function startApplication() {
 
     app.whenReady().then(async () => {
       await migrateLegacyCookies(app, session, migration);
-      app.setAboutPanelOptions({ applicationName: PRODUCT_NAME, applicationVersion: require('./package.json').releaseTag || `v${app.getVersion()}` });
+      app.setAboutPanelOptions({ applicationName: PRODUCT_NAME, applicationVersion: getReleaseTag(require('./package.json')) || `v${app.getVersion()}` });
       const logger = createLogger(app.getPath('userData'));
       let loaded;
 

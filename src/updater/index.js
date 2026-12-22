@@ -8,6 +8,7 @@ const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const { createWriteStream } = require('node:fs');
 const { prepareInstallation, launchInstaller } = require('./install');
+const { getReleaseTag } = require('../platform');
 
 const RELEASES_API = 'https://api.github.com/repos/Tikzen/CloudBerth/releases?per_page=100';
 const LIMIT = 1536 * 1024 * 1024;
@@ -91,7 +92,7 @@ function createUpdateService({ app, logger, fetcher, onChange = () => {}, platfo
   prepare = prepareInstallation, install = launchInstaller }) {
   const directory = path.join(app.getPath('userData'), 'updates');
   const prefs = path.join(directory, 'preferences.json');
-  let state = { status: 'idle', currentVersion: app.getVersion(), currentTag: require('../../package.json').releaseTag || `v${app.getVersion()}`, release: null, received: 0, total: 0,
+  let state = { status: 'idle', currentVersion: app.getVersion(), currentTag: getReleaseTag(require('../../package.json'), platform) || `v${app.getVersion()}`, release: null, received: 0, total: 0,
     progress: 0, error: '', trigger: 'automatic', skippedVersion: '' };
   let selected = null, prepared = null, job = null, controller = null, staging = null;
   let startupTimer, interval, disposed = false;

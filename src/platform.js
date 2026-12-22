@@ -4,12 +4,31 @@ const { setDisplayMode, toggleDisplayMode } = require('./shortcuts');
 const { MAC_SHORTCUT_DEFAULTS } = require('./library');
 const { PRODUCT_NAME } = require('./identity');
 
+const WINDOWS_SHORTCUT_DEFAULTS = Object.freeze({
+  toggleDisplay: 'Alt+Shift+F', quit: 'Alt+Q', home: 'Alt+Shift+H'
+});
+
+function getReleaseTag(pkg = {}, platform = process.platform) {
+  const byPlatform = pkg?.releaseTags && typeof pkg.releaseTags === 'object'
+    ? pkg.releaseTags[platform]
+    : null;
+  return byPlatform || pkg?.releaseTag || (pkg?.version ? `v${pkg.version}` : '');
+}
+
 function platformDefaults(defaults, platform = process.platform) {
-  if (platform !== 'darwin') return { ...defaults };
-  return {
-    ...defaults,
-    shortcuts: { ...MAC_SHORTCUT_DEFAULTS }
-  };
+  if (platform === 'darwin') {
+    return {
+      ...defaults,
+      shortcuts: { ...MAC_SHORTCUT_DEFAULTS }
+    };
+  }
+  if (platform === 'win32') {
+    return {
+      ...defaults,
+      shortcuts: { ...WINDOWS_SHORTCUT_DEFAULTS }
+    };
+  }
+  return { ...defaults };
 }
 
 function installApplicationMenu({
@@ -76,4 +95,4 @@ function installApplicationMenu({
   }
 }
 
-module.exports = { platformDefaults, installApplicationMenu };
+module.exports = { WINDOWS_SHORTCUT_DEFAULTS, getReleaseTag, platformDefaults, installApplicationMenu };

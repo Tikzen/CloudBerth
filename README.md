@@ -156,48 +156,40 @@ flowchart LR
 需要 **Node.js 22.12+** 和 npm。当前使用 Electron 45.2.3、electron-builder 26.18.0。
 
 ```sh
-# Mac 稳定分支
-git clone --branch macos https://github.com/Tikzen/CloudBerth.git CloudBerth
+git clone https://github.com/Tikzen/CloudBerth.git
 cd CloudBerth
 npm ci
 npm start
 ```
 
-默认模板为 config.default.json，游戏和设置通过界面管理。不要将个人 config.json、launcher.json 或会话目录提交到仓库。
+默认模板为 config.default.json，各平台默认快捷键与发行标签由 `src/platform.js` 和 `package.json` 按运行平台自动切换；游戏和设置通过界面管理。不要将个人 config.json、launcher.json 或会话目录提交到仓库。
 
-在 Mac 上构建：
+在对应系统上构建：
 
 ```sh
-npm run dist:mac        # 当前发行目标：Apple Silicon Mac
+npm run dist:mac        # Apple Silicon Mac（DMG + ZIP）
 npm run dist:mac:intel  # 开发构建目标：Intel Mac，尚未实机验证
+npm run dist:win -- --config.directories.output=dist/windows  # Windows x64 便携 EXE
 ```
 
-产物默认输出到 dist/。macOS 生成 DMG 与 ZIP。
-
-Windows 源码单独维护在 [windows 分支](https://github.com/Tikzen/CloudBerth/tree/windows)，建议放在独立目录：
-
-```sh
-git clone --branch windows https://github.com/Tikzen/CloudBerth.git "CloudBerth for Windows"
-cd "CloudBerth for Windows"
-npm ci
-npm run dist:win -- --config.directories.output=dist/windows
-```
-
-在 Windows 上执行构建命令。详细构建、测试与默认快捷键说明见 [Windows 开发说明](https://github.com/Tikzen/CloudBerth/blob/windows/WINDOWS.md)。
+产物默认输出到 `dist/`。Windows 详细构建、测试与默认快捷键说明见 [WINDOWS.md](WINDOWS.md)；macOS 与数据迁移说明见 [MACOS.md](MACOS.md)。历史 `macos` / `windows` 分支仅作归档保留，后续开发统一在 `main` 分支进行。
 
 ### 检查与测试
 
 ```sh
 npm run check
+npm run test:updates
+npm run test:updates-ui
 npm run test:launcher
 npm run test:close
 npm run test:runtime
 npm run test:shortcuts
 npm run test:identity
-npm run test:mac
+npm run test:mac        # 仅 macOS
+npm run test:win        # 仅 Windows
 ```
 
-集成测试使用隔离临时目录。窗口测试会短暂显示窗口并切换全屏；test:mac 仅适用于 macOS，Windows 分支另提供 `npm run test:win`，test:runtime 的网站图标检查需要网络。
+集成测试使用隔离临时目录。窗口测试会短暂显示窗口并切换全屏；`test:runtime` 的网站图标检查需要网络。
 
 开发者可运行 `npm run test:manual` 检查 ESC、鼠标锁定、手柄输入和全屏。开发测试页面、截图生成脚本与 tools/tmp 不进入正式安装包。README 截图可通过 `node tools/run.js screenshots` 重新生成，仅使用示例数据。
 

@@ -6,7 +6,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { validateConfig, loadConfig } = require('../src/config');
-const { platformDefaults } = require('../src/platform');
+const { getReleaseTag, platformDefaults } = require('../src/platform');
 const {
   createLibraryStore,
   migrateShortcutDefaults,
@@ -138,6 +138,11 @@ const packageJson = JSON.parse(
 );
 assert.equal(packageJson.name, 'cloudberth');
 assert.equal(require('../src/updater').compareVersions(packageJson.releaseTag, packageJson.version), 0, 'Release tag must match the packaged version');
+for (const [targetPlatform, tag] of Object.entries(packageJson.releaseTags || {})) {
+  assert.equal(require('../src/updater').compareVersions(tag, packageJson.version), 0, `Release tag for ${targetPlatform} must match the packaged version`);
+}
+assert.equal(getReleaseTag(packageJson, 'darwin'), `v${packageJson.version}`);
+assert.equal(getReleaseTag(packageJson, 'win32'), `v${packageJson.version}-windows-test`);
 assert.equal(packageJson.productName, 'CloudBerth');
 assert.equal(packageJson.build.productName, 'CloudBerth');
 assert.equal(packageJson.build.appId, 'com.cloudberth.app');

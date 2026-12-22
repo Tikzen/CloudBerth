@@ -112,5 +112,9 @@
   "bugs": {
     "url": "https://github.com/Tikzen/CloudBerth/issues"
   },
-  "releaseTag": "v1.5.0-windows-test"
+  "releaseTag": "v1.5.0",
+  "releaseTags": {
+    "darwin": "v1.5.0",
+    "win32": "v1.5.0-windows-test"
+  }
 }

@@ -37,4 +37,4 @@ Mac 使用原生全屏，保留系统菜单和退出控件，不启用隐藏退�
 - `npm run test:runtime`：独立窗口、复用、返回保留、结束运行、头像与桥接隔离。
 - `npm run test:mac`：Mac 原生全屏、ESC、菜单和返回行为。
 
-当前仅支持 macOS，发行包面向 Apple Silicon；Intel Mac 尚未做实机验证，历史 Windows 构建配置不代表当前提供 Windows 支持。
+当前 Mac 发行包面向 Apple Silicon（macOS 13+）；Intel Mac 尚未做实机验证。Windows x64 源码已与 macOS 统一维护在 `main` 分支，说明见 [WINDOWS.md](WINDOWS.md)。
