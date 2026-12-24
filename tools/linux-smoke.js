@@ -63,6 +63,10 @@ app.whenReady().then(async () => {
   press(window, 'h', ['alt', 'shift']);
   await until(() => launcher.isVisible() && !window.isVisible(), 'Alt+Shift+H returns to library');
   assert.equal(await window.webContents.executeJavaScript('window.retainedState'), 42);
+  launcher.focus();
+  launcher.webContents.focus();
+  await until(() => launcher.isFocused(), 'launcher focused after returning from game');
+  await delay(100);
 
   await js('document.querySelector("#settingsButton").click(); document.querySelector("[data-shortcut=quit]").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))');
   await until(async () => await js('Boolean(document.querySelector(".is-recording"))'), 'quit recording');

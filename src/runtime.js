@@ -43,7 +43,7 @@ function createRuntime({ app, config, persistentSession, logger, library, icons,
         done = true;
         if (fallbackTimer) clearTimeout(fallbackTimer);
         if (!fromGame.isDestroyed()) fromGame.hide();
-        if (!launcher.isDestroyed()) launcher.showLauncher();
+        if (showWindows && !launcher.isDestroyed()) launcher.showLauncher();
       };
       if (fromGame.isFullScreen() || fromGame.isKiosk()) {
         fromGame.once('leave-full-screen', afterExit);
@@ -52,6 +52,7 @@ function createRuntime({ app, config, persistentSession, logger, library, icons,
           fallbackTimer.unref?.();
         }
         setDisplayMode(fromGame, 'windowed', logger);
+        return;
       } else {
         setDisplayMode(fromGame, 'windowed', logger);
         fromGame.hide();
