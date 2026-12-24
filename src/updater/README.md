@@ -22,6 +22,7 @@
 | --- | --- | --- | --- |
 | Mac | `v1.4.0` | `CloudBerth 1.4.0 — macOS` | 正式版，可设为 Latest |
 | Windows | `v1.4.0-windows-test` | `CloudBerth 1.4.0 — Windows 测试版` | Pre-release |
+| Linux | `v1.5.0-linux-test` | `CloudBerth 1.5.0 — Linux 测试版` | Pre-release |
 
 后续 Windows 转为稳定版时可用 `v1.5.0-windows`，取消 Pre-release。Mac 也可以用 `v1.5.0-macos`，但不能标记为 Pre-release。
 
@@ -58,6 +59,16 @@ SHA256SUMS-windows.txt
 EXE 必须是当前 electron-builder 生成的 **portable 便携包**；更新目标是最外层便携 EXE，不是解压后的内部应用。必须从便携包启动，构建器提供 `PORTABLE_EXECUTABLE_FILE` 来定位待替换文件。
 
 Windows 客户端允许接收 Pre-release，但只选择对应架构的 EXE 与 Windows 校验文件。Mac 的 Latest 不会被当作 Windows 更新。
+
+### Linux x64
+
+```text
+CloudBerth-1.5.0-linux-x86_64.AppImage   # 软件内更新必需
+CloudBerth-1.5.0-linux-amd64.deb         # 可选，供 Debian/Ubuntu 安装
+SHA256SUMS-linux.txt                     # 软件内更新必需
+```
+
+Linux 应用内更新面向从可写目录启动的 **AppImage**（由运行时环境变量 `APPIMAGE` 定位待替换文件），校验 ELF 头并赋予可执行权限后原子替换重启；通过 `.deb` 等系统包安装的版本不走应用内覆盖替换，需下载新版包覆盖安装。Linux 客户端允许接收 Pre-release，只选择对应架构的 AppImage 与 `SHA256SUMS-linux.txt`。
 
 ## 3. SHA-256 文件格式
 

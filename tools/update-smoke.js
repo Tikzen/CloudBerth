@@ -5,7 +5,7 @@ const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const { createUpdateService, downloadFile } = require('../src/updater');
-const { MAC_HELPER, windowsHelper } = require('../src/updater/install');
+const { MAC_HELPER, LINUX_HELPER, windowsHelper } = require('../src/updater/install');
 const { promisify } = require('node:util');
 const exec = promisify(require('node:child_process').execFile);
 (async () => {
@@ -53,6 +53,24 @@ const exec = promisify(require('node:child_process').execFile);
    await fs.rm(backup);
    await assert.rejects(exec('/bin/sh', [script, '99999999', target, path.join(temp, 'missing'), backup, marker]));
    assert.equal(await fs.readFile(target, 'utf8'), 'new', 'Original app must be restored after replacement fails');
+   // Exercise real Linux AppImage helper replacement and crash rollback.
+   const linuxScript = path.join(temp, 'linux-install.sh');
+   const lTarget = path.join(temp, 'CloudBerth old.AppImage');
+   const lCandidate = path.join(temp, 'CloudBerth new.AppImage');
+   const lBroken = path.join(temp, 'CloudBerth broken.AppImage');
+   const lBackup = path.join(temp, 'CloudBerth backup.AppImage');
+   const lMarker = path.join(temp, 'linux-result.json');
+   await fs.writeFile(lTarget, '#!/bin/sh\n# old\nsleep 2\n', { mode: 0o755 });
+   await fs.writeFile(lCandidate, '#!/bin/sh\n# new\nsleep 2\n', { mode: 0o644 });
+   await fs.writeFile(lBroken, '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+   await fs.writeFile(linuxScript, LINUX_HELPER);
+   await exec('/bin/sh', [linuxScript, '99999999', lTarget, lCandidate, lBackup, lMarker]);
+   assert((await fs.readFile(lTarget, 'utf8')).includes('# new'));
+   assert((await fs.readFile(lBackup, 'utf8')).includes('# old'));
+   await fs.rm(lBackup);
+   await assert.rejects(exec('/bin/sh', [linuxScript, '99999999', lTarget, lBroken, lBackup, lMarker]));
+   assert((await fs.readFile(lTarget, 'utf8')).includes('# new'), 'Linux helper must roll back when new AppImage fails to start');
+   assert.equal(JSON.parse(await fs.readFile(lMarker, 'utf8')).phase, 'error');
   }
   if (process.platform === 'win32') {
    const target = path.join(temp, 'CloudBerth test.exe'), candidate = path.join(temp, 'candidate.exe'), backup = path.join(temp, 'backup.exe');

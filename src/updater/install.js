@@ -19,13 +19,21 @@ function installationTarget(platform, executable = process.execPath, env = proce
     if (!target || !path.win32.isAbsolute(target) || !target.toLowerCase().endsWith('.exe')) throw new Error('请从 CloudBerth 便携 EXE 启动后再更新。');
     return target;
   }
+  if (platform === 'linux') {
+    const target = env.APPIMAGE;
+    if (!target || !path.posix.isAbsolute(target) || !target.toLowerCase().endsWith('.appimage')) {
+      throw new Error('请从 CloudBerth AppImage 启动后再更新；通过 .deb 等系统包安装的版本请下载最新安装包覆盖安装。');
+    }
+    return target;
+  }
   throw new Error('当前系统不支持应用内更新。');
 }
 async function prepareInstallation({ app, platform, file, staging, version, directory }) {
   const target = installationTarget(platform);
   const suffix = crypto.randomUUID();
-  const candidate = path.join(path.dirname(target), `.CloudBerth-update-${suffix}${platform === 'darwin' ? '.app' : '.exe'}`);
-  const backup = path.join(path.dirname(target), `.CloudBerth-backup-${suffix}${platform === 'darwin' ? '.app' : '.exe'}`);
+  const ext = platform === 'darwin' ? '.app' : platform === 'win32' ? '.exe' : '.AppImage';
+  const candidate = path.join(path.dirname(target), `.CloudBerth-update-${suffix}${ext}`);
+  const backup = path.join(path.dirname(target), `.CloudBerth-backup-${suffix}${ext}`);
   try {
     if (platform === 'darwin') {
       const { stdout } = await exec('/usr/bin/unzip', ['-Z', '-1', file], { maxBuffer: 4 * 1024 * 1024 });
@@ -41,11 +49,20 @@ async function prepareInstallation({ app, platform, file, staging, version, dire
       if (await read('CFBundleIdentifier') !== 'com.cloudberth.app' || await read('CFBundleShortVersionString') !== version) throw new Error('更新包的应用标识或版本不匹配。');
       await exec('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle]);
       await exec('/usr/bin/ditto', [bundle, candidate]);
-    } else {
+    } else if (platform === 'win32') {
       const handle = await fs.open(file, 'r');
       try { const header = Buffer.alloc(64); await handle.read(header, 0, 64, 0); if (header.toString('ascii', 0, 2) !== 'MZ') throw new Error('下载文件不是 Windows 应用。'); }
       finally { await handle.close(); }
       await fs.copyFile(file, candidate, require('node:fs').constants.COPYFILE_EXCL);
+    } else if (platform === 'linux') {
+      const handle = await fs.open(file, 'r');
+      try {
+        const header = Buffer.alloc(4);
+        await handle.read(header, 0, 4, 0);
+        if (!header.equals(Buffer.from([0x7f, 0x45, 0x4c, 0x46]))) throw new Error('下载文件不是 Linux AppImage 应用。');
+      } finally { await handle.close(); }
+      await fs.copyFile(file, candidate, require('node:fs').constants.COPYFILE_EXCL);
+      await fs.chmod(candidate, 0o755);
     }
     return { platform, target, candidate, backup, directory };
   } catch (error) {
@@ -97,6 +114,25 @@ try {
 }
 `;
 }
+const LINUX_HELPER = `#!/bin/sh
+# Arguments are data, never interpolated into shell source.
+pid="$1"; target="$2"; candidate="$3"; backup="$4"; result="$5"
+fail() { printf '{"phase":"error"}\\n' > "$result"; }
+i=0
+while kill -0 "$pid" 2>/dev/null; do
+  i=$((i + 1)); if [ "$i" -ge 120 ]; then fail; exit 1; fi
+  sleep 1
+done
+if ! mv "$target" "$backup"; then fail; "$target" >/dev/null 2>&1 & exit 1; fi
+if ! mv "$candidate" "$target"; then mv "$backup" "$target"; fail; "$target" >/dev/null 2>&1 & exit 1; fi
+chmod 755 "$target" 2>/dev/null || true
+"$target" >/dev/null 2>&1 &
+newpid=$!
+sleep 1
+if ! kill -0 "$newpid" 2>/dev/null; then
+  mv "$target" "$candidate"; mv "$backup" "$target"; fail; "$target" >/dev/null 2>&1 & exit 1
+fi
+`;
 async function launchInstaller(config) {
   const result = path.join(config.directory, 'result.json');
   await fs.writeFile(result, JSON.stringify({ phase: 'installing', version: config.version, target: config.target, backup: config.backup }));
@@ -104,6 +140,10 @@ async function launchInstaller(config) {
   if (config.platform === 'darwin') {
     const script = path.join(config.directory, 'install.sh');
     await fs.writeFile(script, MAC_HELPER, { mode: 0o700 });
+    command = '/bin/sh'; args = [script, String(config.pid), config.target, config.candidate, config.backup, result];
+  } else if (config.platform === 'linux') {
+    const script = path.join(config.directory, 'install.sh');
+    await fs.writeFile(script, LINUX_HELPER, { mode: 0o700 });
     command = '/bin/sh'; args = [script, String(config.pid), config.target, config.candidate, config.backup, result];
   } else {
     command = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32/WindowsPowerShell/v1.0/powershell.exe');
@@ -114,4 +154,4 @@ async function launchInstaller(config) {
     child.once('error', reject); child.once('spawn', () => { child.unref(); resolve(); });
   });
 }
-module.exports = { installationTarget, prepareInstallation, launchInstaller, windowsHelper, MAC_HELPER };
+module.exports = { installationTarget, prepareInstallation, launchInstaller, windowsHelper, MAC_HELPER, LINUX_HELPER };

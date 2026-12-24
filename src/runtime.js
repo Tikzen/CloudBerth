@@ -36,12 +36,21 @@ function createRuntime({ app, config, persistentSession, logger, library, icons,
   function showLauncher(fromGame = null) {
     if (launcher.isDestroyed()) return;
     if (fromGame && !fromGame.isDestroyed()) {
+      let done = false;
+      let fallbackTimer = null;
       const afterExit = () => {
+        if (done) return;
+        done = true;
+        if (fallbackTimer) clearTimeout(fallbackTimer);
         if (!fromGame.isDestroyed()) fromGame.hide();
         if (!launcher.isDestroyed()) launcher.showLauncher();
       };
       if (fromGame.isFullScreen() || fromGame.isKiosk()) {
         fromGame.once('leave-full-screen', afterExit);
+        if (process.platform !== 'darwin') {
+          fallbackTimer = setTimeout(afterExit, 250);
+          fallbackTimer.unref?.();
+        }
         setDisplayMode(fromGame, 'windowed', logger);
       } else {
         setDisplayMode(fromGame, 'windowed', logger);

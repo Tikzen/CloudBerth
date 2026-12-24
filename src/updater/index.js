@@ -33,14 +33,19 @@ function trustedAsset(asset) {
 }
 function selectRelease(releases, currentVersion, platform, arch) {
   if (!Array.isArray(releases)) throw new Error('更新服务器返回的数据无效。');
-  if (!['darwin', 'win32'].includes(platform)) return null;
+  if (!['darwin', 'win32', 'linux'].includes(platform)) return null;
   const found = [];
+  const linuxArch = arch === 'x64' ? 'x86_64' : arch;
   for (const release of releases) {
     if (!release || release.draft || !versionOf(release.tag_name) ||
         (platform === 'darwin' && release.prerelease) || compareVersions(release.tag_name, currentVersion) <= 0) continue;
     const version = versionOf(release.tag_name).join('.');
-    const name = platform === 'darwin' ? `CloudBerth-${version}-mac-${arch}.zip` : `CloudBerth-${version}-${arch}.exe`;
-    const checksumName = platform === 'darwin' ? 'SHA256SUMS.txt' : 'SHA256SUMS-windows.txt';
+    const name = platform === 'darwin' ? `CloudBerth-${version}-mac-${arch}.zip`
+      : platform === 'win32' ? `CloudBerth-${version}-${arch}.exe`
+      : `CloudBerth-${version}-linux-${linuxArch}.AppImage`;
+    const checksumName = platform === 'darwin' ? 'SHA256SUMS.txt'
+      : platform === 'win32' ? 'SHA256SUMS-windows.txt'
+      : 'SHA256SUMS-linux.txt';
     const assets = Array.isArray(release.assets) ? release.assets.filter(trustedAsset) : [];
     const asset = assets.find((item) => item.name === name);
     const checksum = assets.find((item) => item.name === checksumName);

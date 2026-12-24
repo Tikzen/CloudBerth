@@ -56,7 +56,9 @@ const sourceFiles = [
   'tools/identity-fixture.js',
   'tools/capture-readme.js',
   'tools/verify-windows.js',
-  'tools/windows-smoke.js'
+  'tools/windows-smoke.js',
+  'tools/verify-linux.js',
+  'tools/linux-smoke.js'
 ];
 
 for (const file of sourceFiles) {
@@ -143,6 +145,7 @@ for (const [targetPlatform, tag] of Object.entries(packageJson.releaseTags || {}
 }
 assert.equal(getReleaseTag(packageJson, 'darwin'), `v${packageJson.version}`);
 assert.equal(getReleaseTag(packageJson, 'win32'), `v${packageJson.version}-windows-test`);
+assert.equal(getReleaseTag(packageJson, 'linux'), `v${packageJson.version}-linux-test`);
 assert.equal(packageJson.productName, 'CloudBerth');
 assert.equal(packageJson.build.productName, 'CloudBerth');
 assert.equal(packageJson.build.appId, 'com.cloudberth.app');
@@ -150,6 +153,9 @@ assert.equal(packageJson.build.win.target[0].target, 'portable');
 assert.equal(packageJson.devDependencies.electron, '45.2.3');
 assert.equal(packageJson.build.mac.category, 'public.app-category.games');
 assert.deepEqual(packageJson.build.mac.target, ['dmg', 'zip']);
+assert.equal(packageJson.build.linux.category, 'Game');
+assert.equal(packageJson.build.linux.executableName, 'cloudberth');
+assert.deepEqual(packageJson.build.linux.target.map((item) => item.target), ['AppImage', 'deb']);
 assert(!packageJson.build.files.some((file) => file.startsWith('tools/')),
   'Production bundles must exclude developer test pages and scripts.');
 
@@ -157,6 +163,8 @@ const macDefaults = platformDefaults(defaults, 'darwin');
 assert.equal(macDefaults.shortcuts.quit, 'Meta+Q');
 assert.equal(macDefaults.shortcuts.toggleDisplay, 'Shift+Meta+F');
 assert.deepEqual(platformDefaults(defaults, 'win32').shortcuts,
+  { toggleDisplay: 'Alt+Shift+F', quit: 'Alt+Q', home: 'Alt+Shift+H' });
+assert.deepEqual(platformDefaults(defaults, 'linux').shortcuts,
   { toggleDisplay: 'Alt+Shift+F', quit: 'Alt+Q', home: 'Alt+Shift+H' });
 assert.equal(normalizeShortcut('Control+Command+f'), 'Ctrl+Meta+F');
 assert.equal(normalizeShortcut('Command+Shift+h'), 'Shift+Meta+H');

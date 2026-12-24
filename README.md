@@ -169,10 +169,11 @@ npm start
 ```sh
 npm run dist:mac        # Apple Silicon Mac（DMG + ZIP）
 npm run dist:mac:intel  # 开发构建目标：Intel Mac，尚未实机验证
-npm run dist:win -- --config.directories.output=dist/windows  # Windows x64 便携 EXE
+npm run dist:win -- --config.directories.output=dist/windows    # Windows x64 便携 EXE
+npm run dist:linux -- --config.directories.output=dist/linux    # Linux x64 AppImage + deb
 ```
 
-产物默认输出到 `dist/`。Windows 详细构建、测试与默认快捷键说明见 [WINDOWS.md](WINDOWS.md)；macOS 与数据迁移说明见 [MACOS.md](MACOS.md)。历史 `macos` / `windows` 分支仅作归档保留，后续开发统一在 `main` 分支进行。
+产物默认输出到 `dist/`。各平台详细说明见 [MACOS.md](MACOS.md)、[WINDOWS.md](WINDOWS.md)、[LINUX.md](LINUX.md)。历史 `macos` / `windows` 分支仅作归档保留，后续开发统一在 `main` 分支进行。
 
 ### 检查与测试
 
@@ -187,6 +188,7 @@ npm run test:shortcuts
 npm run test:identity
 npm run test:mac        # 仅 macOS
 npm run test:win        # 仅 Windows
+npm run test:linux      # 仅 Linux
 ```
 
 集成测试使用隔离临时目录。窗口测试会短暂显示窗口并切换全屏；`test:runtime` 的网站图标检查需要网络。

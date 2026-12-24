@@ -7,6 +7,9 @@ const { PRODUCT_NAME } = require('./identity');
 const WINDOWS_SHORTCUT_DEFAULTS = Object.freeze({
   toggleDisplay: 'Alt+Shift+F', quit: 'Alt+Q', home: 'Alt+Shift+H'
 });
+const LINUX_SHORTCUT_DEFAULTS = Object.freeze({
+  toggleDisplay: 'Alt+Shift+F', quit: 'Alt+Q', home: 'Alt+Shift+H'
+});
 
 function getReleaseTag(pkg = {}, platform = process.platform) {
   const byPlatform = pkg?.releaseTags && typeof pkg.releaseTags === 'object'
@@ -26,6 +29,12 @@ function platformDefaults(defaults, platform = process.platform) {
     return {
       ...defaults,
       shortcuts: { ...WINDOWS_SHORTCUT_DEFAULTS }
+    };
+  }
+  if (platform === 'linux') {
+    return {
+      ...defaults,
+      shortcuts: { ...LINUX_SHORTCUT_DEFAULTS }
     };
   }
   return { ...defaults };
@@ -95,4 +104,4 @@ function installApplicationMenu({
   }
 }
 
-module.exports = { WINDOWS_SHORTCUT_DEFAULTS, getReleaseTag, platformDefaults, installApplicationMenu };
+module.exports = { WINDOWS_SHORTCUT_DEFAULTS, LINUX_SHORTCUT_DEFAULTS, getReleaseTag, platformDefaults, installApplicationMenu };

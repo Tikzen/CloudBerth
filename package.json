@@ -19,10 +19,12 @@
     "dist:mac": "node tools/run.js dist --mac --arm64",
     "dist:mac:intel": "node tools/run.js dist --mac --x64",
     "dist:win": "node tools/run.js dist --win portable --x64",
+    "dist:linux": "node tools/run.js dist --linux AppImage deb --x64",
     "test:runtime": "node tools/run.js runtime",
     "test:shortcuts": "node tools/run.js shortcuts",
     "test:identity": "node tools/identity-smoke.js",
     "test:win": "node tools/run.js win-test",
+    "test:linux": "node tools/run.js linux-test",
     "test:updates": "node tools/update-smoke.js",
     "test:updates-ui": "node tools/run.js updates"
   },
@@ -91,6 +93,34 @@
           "path": "/Applications"
         }
       ]
+    },
+    "linux": {
+      "category": "Game",
+      "executableName": "cloudberth",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "CloudBerth-${version}-linux-${arch}.${ext}",
+      "desktop": {
+        "entry": {
+          "Name": "CloudBerth",
+          "Comment": "一个专为网页云游戏打造的沉浸式体验空间",
+          "Categories": "Game;",
+          "StartupWMClass": "cloudberth"
+        }
+      }
     }
   },
   "engines": {
@@ -115,6 +145,7 @@
   "releaseTag": "v1.5.0",
   "releaseTags": {
     "darwin": "v1.5.0",
-    "win32": "v1.5.0-windows-test"
+    "win32": "v1.5.0-windows-test",
+    "linux": "v1.5.0-linux-test"
   }
 }

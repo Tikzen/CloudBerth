@@ -17,7 +17,8 @@ const electronCommands = {
   shortcuts: ['tools/shortcut-smoke.js'],
   screenshots: ['tools/capture-readme.js'],
   'mac-test': ['tools/mac-smoke.js'],
-  'win-test': ['tools/windows-smoke.js']
+  'win-test': ['tools/windows-smoke.js'],
+  'linux-test': ['tools/linux-smoke.js']
 };
 let executable;
 let args;
@@ -33,8 +34,10 @@ if (electronCommands[action]) {
     args.push('--mac', `--${process.arch}`);
   } else if (process.platform === 'win32') {
     args.push('--win', '--x64');
+  } else if (process.platform === 'linux') {
+    args.push('--linux', `--${process.arch}`);
   } else {
-    throw new Error('Build on macOS or Windows, or specify a target explicitly.');
+    throw new Error('Build on macOS, Windows, or Linux, or specify a target explicitly.');
   }
   if (action === 'pack') args.push('--dir');
 } else {
