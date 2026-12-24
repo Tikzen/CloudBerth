@@ -1,6 +1,7 @@
 {
   "name": "cloudberth",
   "productName": "CloudBerth",
+  "desktopName": "cloudberth.desktop",
   "version": "1.5.0",
   "description": "一个专为网页云游戏打造的沉浸式体验空间",
   "author": "CloudBerth contributors",
@@ -97,6 +98,8 @@
     "linux": {
       "category": "Game",
       "executableName": "cloudberth",
+      "maintainer": "Tikzen <112739656+Tikzen@users.noreply.github.com>",
+      "syncDesktopName": true,
       "icon": "build/icon.png",
       "target": [
         {
