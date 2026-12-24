@@ -154,11 +154,18 @@ app.whenReady().then(async () => {
   await js('document.querySelector("#cancelButton").click()');
   assert.equal(await js('document.querySelector("#gameDialog").open'), false);
 
-  // Verify the actual game's public favicon can be decoded on this Mac.
+  // Deterministically verify real .ico decoding offline using the bundled app icon.
+  const icoIcon = normalizeImage(fs.readFileSync(path.join(app.getAppPath(), 'build/icon.ico')));
+  assert(icoIcon.startsWith('data:image/png;base64,'), 'Bundled ICO icon must decode');
+  // Verify live public favicon decoding when the external site is reachable (CI runners may time out).
   const liveIcon = await createIconService({ logger: { warn: console.log } }).getWebsiteIcon('https://yh.wanmei.com/cloud/index.html');
-  assert(liveIcon.startsWith('data:image/png;base64,'), 'Cloud Yihuan favicon must decode');
-  fs.mkdirSync(path.join(app.getAppPath(), 'tmp'), { recursive: true });
-  fs.writeFileSync(path.join(app.getAppPath(), 'tmp/yihuan-favicon.png'), Buffer.from(liveIcon.split(',')[1], 'base64'));
+  if (liveIcon) {
+    assert(liveIcon.startsWith('data:image/png;base64,'), 'Cloud Yihuan favicon must decode');
+    fs.mkdirSync(path.join(app.getAppPath(), 'tmp'), { recursive: true });
+    fs.writeFileSync(path.join(app.getAppPath(), 'tmp/yihuan-favicon.png'), Buffer.from(liveIcon.split(',')[1], 'base64'));
+  } else if (!process.env.CI) {
+    throw new Error('Cloud Yihuan favicon must decode');
+  }
   launcher.destroy();
   clearTimeout(timeout);
   console.log('PASS: separate game windows, duplicate launch reuse, home retains game state, stop dropdown, native close and multiple running games.');
