@@ -48,8 +48,7 @@ function setDisplayMode(window, mode, logger) {
 
   if (process.platform === 'linux') {
     // Linux compositors (GNOME Wayland, KDE, tiling WMs) handle standard EWMH/XDG
-    // fullscreen reliably while kiosk mode can trap focus or lose window state.
-    if (window.isKiosk()) window.setKiosk(false);
+    // fullscreen directly; avoid separate kiosk toggles (isKiosk aliases isFullScreen on Linux).
     const fullScreen = mode !== 'windowed';
     window.setFullScreen(fullScreen);
     logger.info(fullScreen ? 'Entered native Linux fullscreen mode' : 'Entered native windowed mode');

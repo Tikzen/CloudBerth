@@ -52,7 +52,6 @@ app.whenReady().then(async () => {
   await runtime.launchGame(game.id);
   const window = runtime.getGameWindow(game.id);
   await until(() => window.isFullScreen(), 'Linux native fullscreen enter');
-  assert(!window.isKiosk(), 'Linux uses standard fullscreen instead of kiosk lock');
   press(window, 'Escape', []);
   await until(async () => (await window.webContents.executeJavaScript('document.querySelector("#escapeCount").textContent')) === '1', 'ESC reaches game');
   assert(window.isFullScreen(), 'ESC must reach the game without exiting fullscreen');
