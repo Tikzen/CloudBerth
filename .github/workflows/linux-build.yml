@@ -30,16 +30,16 @@ jobs:
       - name: Test in-app updater and progress dialog
         run: |
           npm run test:updates
-          xvfb-run -a -s "-screen 0 1280x800x24" npm run test:updates-ui
+          xvfb-run -a -s "-screen 0 1280x800x24 +extension GLX +render" npm run test:updates-ui
       - name: Test launcher and remote bridge isolation
-        run: xvfb-run -a -s "-screen 0 1280x800x24" npm run test:launcher
+        run: xvfb-run -a -s "-screen 0 1280x800x24 +extension GLX +render" npm run test:launcher
       - name: Test explicit window close
-        run: xvfb-run -a -s "-screen 0 1280x800x24" npm run test:close
+        run: xvfb-run -a -s "-screen 0 1280x800x24 +extension GLX +render" npm run test:close
       - name: Test game windows, settings and avatars
-        run: xvfb-run -a -s "-screen 0 1280x800x24" npm run test:runtime
+        run: xvfb-run -a -s "-screen 0 1280x800x24 +extension GLX +render" npm run test:runtime
       - name: Test Linux Alt shortcuts and native fullscreen
         run: |
-          xvfb-run -a -s "-screen 0 1280x800x24" sh -c '
+          xvfb-run -a -s "-screen 0 1280x800x24 +extension GLX +render" sh -c '
             openbox &
             WM_PID=$!
             sleep 1
@@ -55,7 +55,7 @@ jobs:
       - name: Test migration with the packaged Linux application
         env:
           CLOUDBERTH_TEST_PACKAGED_WORKER: '${{ github.workspace }}/dist/linux/linux-unpacked/cloudberth'
-        run: xvfb-run -a -s "-screen 0 1280x800x24" npm run test:identity
+        run: xvfb-run -a -s "-screen 0 1280x800x24 +extension GLX +render" npm run test:identity
       - name: Package Linux AppImage and deb
         run: npm run dist:linux -- --prepackaged=dist/linux/linux-unpacked --config.directories.output=dist/linux --publish never
       - name: Verify Linux packages and write checksums

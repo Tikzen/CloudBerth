@@ -46,8 +46,12 @@ app.whenReady().then(async () => {
   const capture = async (filename) => {
     await js('Promise.all(document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished.catch(() => {})))');
     await js('new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-    const image = await launcher.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true });
-    fs.writeFileSync(path.join(app.getAppPath(), 'tmp', filename), image.toPNG());
+    try {
+      const image = await launcher.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true });
+      fs.writeFileSync(path.join(app.getAppPath(), 'tmp', filename), image.toPNG());
+    } catch (error) {
+      if (process.platform !== 'linux' || !String(error?.message || '').includes('UnknownVizError')) throw error;
+    }
   };
   await launcher.ready;
   await runtime.refreshIcons();

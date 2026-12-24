@@ -39,6 +39,11 @@ app.whenReady().then(async () => {
  await new Promise((r) => setTimeout(r, 80));
  assert.equal(await js('document.querySelector("#updatePrimary").textContent'), '重启并更新');
  fs.mkdirSync(path.join(__dirname, '../tmp'), { recursive: true });
- fs.writeFileSync(path.join(__dirname, '../tmp/update-dialog.png'), (await window.webContents.capturePage()).toPNG());
+ try {
+  await js('new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  fs.writeFileSync(path.join(__dirname, '../tmp/update-dialog.png'), (await window.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true })).toPNG());
+ } catch (error) {
+  if (process.platform !== 'linux' || !String(error?.message || '').includes('UnknownVizError')) throw error;
+ }
  window.destroy(); clearTimeout(timer); console.log('PASS: update dialog, safe release notes, download progress, active cancellation and restart state.'); app.exit(0);
 }).catch((error) => { console.error(error); app.exit(1); });
